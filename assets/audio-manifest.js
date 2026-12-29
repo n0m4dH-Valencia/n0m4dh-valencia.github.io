@@ -2,5 +2,10 @@
 window.NHV_AUDIO = {
   "schema": 1,
   "total": 791,
-  "files": {}
+  "files": {
+    "La botiga obri a les nou i tanca a les dos.": "assets/audio/347d340523da600083976507.mp3",
+    "Hui fa fred, però demà farà sol.": "assets/audio/ad61e55d6fd88b71e54e25f3.mp3",
+    "Bon dia. Hem canviat l’hora de la cita. Vosté pot vindre dijous a les onze.": "assets/audio/6a48d61b58f968f2243303b9.mp3",
+    "Valore la iniciativa, especialment perquè vol reduir les barreres d’accés. No voldria, però, que es confonguera esta valoració amb una aprovació incondicional. Abans d’ampliar el projecte, convé que analitzem els costos i que comprovem si les persones a qui va destinat l’utilitzen efectivament. Si les dades ho avalen, tindrem una base més sòlida per a decidir.": "assets/audio/3426fd6580ea76a1ef362ecc.mp3"
+  }
 };

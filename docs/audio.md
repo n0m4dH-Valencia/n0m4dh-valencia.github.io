@@ -17,18 +17,18 @@ Eliminar la dependència de la síntesi de veu del dispositiu de l'alumnat. Els 
 - [Model v2 multiaccent](https://huggingface.co/BSC-LT/matxa-tts-v2-ca-multiaccent-graphemes).
 - [API original del projecte Aina](https://github.com/projecte-aina/tts-api).
 
-Veu seleccionada per Arya el 29/12/2026: **Gina**, amb accent `valencia` (Matxa + alVoCat del projecte Aina/BSC). Esta és la referència de veu per a tot el curs; la selecció no equival encara a la validació lingüística del pilot complet.
+Veu seleccionada per Arya el 29/12/2026: **Gina**, amb accent `valencia` (Matxa + alVoCat del projecte Aina/BSC). Esta és la referència de veu per a tot el curs; el pilot de quatre mostres ha sigut validat per Arya el 30/12/2026. Va ser sintetitzat amb la demostració oficial Matxa + alVoCat, accent `valencia`, locutora `gina`, temperatura 0,2 i escala de duració 0,89. Els WAV originals es convertiren a MP3 mono de 64 kbit/s.
 
-Els models Matxa indiquen restriccions d'ús comercial; cal verificar les condicions aplicables als models, les veus i la distribució dels resultats abans de publicar i, si canvia el model d'explotació, obtindre els permisos necessaris o substituir els àudios. A la web només es distribuiran els resultats autoritzats, no els pesos.
+Matxa i alVoCat són models de la Language Technologies Unit del Barcelona Supercomputing Center (Projecte Aina). La fitxa del model indica ús no comercial o d'investigació i llicència de la veu necessària per a ús comercial. NHV és un projecte educatiu gratuït i no comercial; no es distribuïxen pesos. Cal comprovar els permisos i les condicions de distribució si es modifica el model d'explotació. Per a ús comercial cal obtindre autorització de les titulars dels drets o substituir els àudios.
 
-## Generació local opcional (pilot no executat encara)
+## Generació local (lot pendent)
 Amb Node.js, Python, FFmpeg i una instància **local** de l'API original Aina compatible amb el model multiaccent en execució i accés autoritzat al model, executar:
 ```sh
 python tools/generate-audio.py --voice gina
 ```
 El script només contacta amb 127.0.0.1; no exposa el servei a les persones usuàries ni transmet continguts a un servei públic. Per defecte genera quatre fitxers pilot; no modifica l'índex públic fins que es faça la revisió. No cal instal·lar cap veu de Windows.
 
-Després de validar els quatre àudios pilot i els permisos, es pot generar un nivell amb `--level A0`, o tot amb `--all`. No mesclar veus sense una decisió pedagògica explícita. Si es canvia de veu, cal regenerar els fitxers corresponents amb `--overwrite` i revisar-los de nou.
+Abans de generar el lot, cal comprovar que el motor local reproduïx la mateixa veu, accent i vocoder que el pilot. Després, es pot generar un nivell amb `--level A0`, o tot amb `--all`. No mesclar veus sense una decisió pedagògica explícita. Si es canvia de veu, cal regenerar els fitxers corresponents amb `--overwrite` i revisar-los de nou.
 
 ## Estat
-Catàleg: 791 textos únics. Reproductor i índex preparats; veu Gina seleccionada; fitxers pilot pendents de generació local, revisió i publicació. L'àudio actual continua disponible només si el navegador té una veu compatible.
+Catàleg: 791 textos únics. 4 MP3 del pilot validats i publicats, 787 pendents de generació i revisió. Les quatre mostres es reproduïxen sense veu del sistema operatiu; la resta conserva la funcionalitat de veu compatible del navegador.
