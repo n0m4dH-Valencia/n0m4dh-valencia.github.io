@@ -28,3 +28,7 @@ Desplegament: GitHub Pages des de `main`, arrel del repositori.
 La síntesi de veu és opcional: necessita una veu compatible en valencià o català al navegador. No es grava la veu de l’alumnat.
 
 Si el navegador encara no ha carregat les veus, l’aplicació actualitza la disponibilitat automàticament quan rep l’esdeveniment de canvi de veus. Si no hi ha una veu compatible, cal instal·lar o activar una veu en valencià o català al sistema i tornar a obrir el navegador. No s’utilitza una veu en castellà com a substitució.
+
+## Àudio propi (en preparació)
+
+El reproductor preferix els MP3 estàtics indicats en `assets/audio-manifest.js`. El catàleg i els scripts de generació estan en `tools/`. Consulta [el flux d’àudio](docs/audio.md): la selecció i validació de la veu i la generació dels fitxers encara estan pendents.
