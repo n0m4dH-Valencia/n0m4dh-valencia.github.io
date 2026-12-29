@@ -2,7 +2,7 @@
 
 Curs de valencià de 0 a C1 orientat a l'activació de la comprensió receptiva i al desenvolupament de l'expressió oral i escrita.
 
-**Estat:** programa curricular validat; nivells A0, A1, A2 i B1 disponibles (40 mòduls, 164 unitats). Els nivells B2–C1 es publicaran progressivament.
+**Estat:** programa curricular validat; nivells A0, A1, A2, B1 i B2 disponibles (52 mòduls, 212 unitats). El nivell C1 es publicarà més avant.
 
 - [Programa curricular](docs/programa-curricular.md)
 - [Web del curs](https://n0m4dh-valencia.github.io/)
@@ -17,6 +17,7 @@ Microunitats de 5–10 minuts, un concepte per unitat, pràctica i feedback imme
 - `assets/lessons-a1.js`: 48 microunitats A1, 96 exercicis autocorregibles i pràctica individual.
 - `assets/lessons-a2.js`: 48 microunitats A2, 96 exercicis autocorregibles i pràctica comunicativa.
 - `assets/lessons-b1.js`: 48 microunitats B1, 96 exercicis autocorregibles i pràctica comunicativa.
+- `assets/lessons-b2.js`: 48 microunitats B2, 96 exercicis autocorregibles i pràctica comunicativa.
 - `assets/app.js`: navegació, correcció, autoavaluació i progrés local.
 - `assets/style.css`: identitat visual, disseny adaptable i accessibilitat.
 
