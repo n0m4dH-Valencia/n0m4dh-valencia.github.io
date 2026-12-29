@@ -1,0 +1,65 @@
+name: Generate NHV audio for review
+
+on:
+  push:
+    paths:
+      - '.github/workflows/matxa-audio.yml'
+  workflow_dispatch:
+    inputs:
+      level:
+        description: Course level to generate
+        type: choice
+        options: [A0, A1, A2, B1, B2, C1]
+        default: A0
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LEVEL: ${{ inputs.level || 'A0' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch official Matxa demo source
+        run: |
+          git init "$RUNNER_TEMP/matxa"
+          git -C "$RUNNER_TEMP/matxa" remote add origin https://huggingface.co/spaces/projecte-aina/matxa-alvocat-tts-ca
+          git -C "$RUNNER_TEMP/matxa" fetch --depth=1 origin bf5a523a3934814ccdf02823e705447098ad2687
+          git -C "$RUNNER_TEMP/matxa" checkout --detach FETCH_HEAD
+      - name: Build local demo
+        run: |
+          cd "$RUNNER_TEMP/matxa"
+          # Update the HF CLI spelling and remove an unused malformed config download.
+          # The vocoder config is downloaded by the next original Dockerfile instruction.
+          sed -i '/config.yaml--local-dir/d; s/huggingface-cli download/hf download/g' Dockerfile
+          docker build --tag nhv-matxa-local .
+          docker run --detach --name nhv-matxa --publish 127.0.0.1:7860:7860 nhv-matxa-local
+      - name: Wait for local inference service
+        run: |
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:7860/config >/dev/null; then exit 0; fi
+            sleep 5
+          done
+          docker logs nhv-matxa
+          exit 1
+      - name: Generate the review batch
+        run: |
+          python -m venv "$RUNNER_TEMP/nhv-venv"
+          "$RUNNER_TEMP/nhv-venv/bin/pip" install gradio_client
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          "$RUNNER_TEMP/nhv-venv/bin/python" tools/generate-matxa.py --level "$LEVEL" --output "$RUNNER_TEMP/nhv-audio-review"
+      - name: Upload review clips without publishing
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhv-gina-${{ env.LEVEL }}-review
+          path: ${{ runner.temp }}/nhv-audio-review/*.mp3
+          if-no-files-found: error
+          retention-days: 7
+      - name: Report local service logs on failure
+        if: failure()
+        run: docker logs nhv-matxa || true

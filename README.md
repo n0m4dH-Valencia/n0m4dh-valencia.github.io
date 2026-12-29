@@ -31,4 +31,4 @@ Si el navegador encara no ha carregat les veus, l’aplicació actualitza la dis
 
 ## Àudio propi (en preparació)
 
-El reproductor preferix els MP3 estàtics indicats en `assets/audio-manifest.js`. El catàleg i els scripts de generació estan en `tools/`. Consulta [el flux d’àudio](docs/audio.md): la selecció i validació de la veu i la generació dels fitxers encara estan pendents.
+El reproductor preferix els MP3 estàtics indicats en `assets/audio-manifest.js`. El catàleg i els scripts de generació estan en `tools/`. Consulta [el flux d’àudio](docs/audio.md): Gina està validada i quatre mostres estan publicades. La resta del catàleg està pendent de generació i revisió.

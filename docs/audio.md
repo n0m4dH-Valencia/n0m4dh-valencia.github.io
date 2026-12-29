@@ -32,3 +32,16 @@ Abans de generar el lot, cal comprovar que el motor local reproduïx la mateixa 
 
 ## Estat
 Catàleg: 791 textos únics. 4 MP3 del pilot validats i publicats, 787 pendents de generació i revisió. Les quatre mostres es reproduïxen sense veu del sistema operatiu; la resta conserva la funcionalitat de veu compatible del navegador.
+
+## Generació amb el motor exacte del pilot
+
+El motor de referència és la [demo oficial del projecte Aina](https://huggingface.co/spaces/projecte-aina/matxa-alvocat-tts-ca/tree/bf5a523a3934814ccdf02823e705447098ad2687), amb els models ONNX Matxa multiaccent i alVoCat, veu Gina i accent valencià. El nou generador `tools/generate-matxa.py` només es connecta a una instància **pròpia i local** de la demo, mai a la demo pública. Manté la temperatura 0,2 i l'escala 0,89; evita substituir els quatre MP3 validats. Dividix els textos de més de 500 caràcters en límits de frases o paraules, amb concatenació posterior. S'ha comprovat la conservació del text dels 791 elements i la conversió/validació amb una resposta de prova; la inferència local real depén de poder construir el motor i accedir als pesos autoritzats.
+
+El workflow `Generate NHV audio for review` executa el motor en un contenidor local del runner i genera un únic nivell (A0 inicialment). No publica els fitxers ni necessita permisos d'escriptura. Els MP3 es guarden com a artefactes per a revisió; si alguna descàrrega dels pesos demana autorització, cal obtindre-la del proveïdor. No introduïu tokens en el repositori.
+
+En una instal·lació pròpia de la demo, amb Python 3.10+, Node, FFmpeg i `gradio_client`:
+```sh
+python tools/generate-matxa.py --level A0 --limit 3
+```
+
+La carpeta de revisió és separada de `assets/audio/`. Després de la revisió lingüística, instal·leu només els MP3 aprovats en el directori públic i regenereu el manifest. La web no depén del contenidor.
