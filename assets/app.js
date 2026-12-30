@@ -28,10 +28,10 @@ function unitAudioTexts(u){return u?[...u.examples.map(e=>e.va),u.practice.model
 function audioStatus(){
  const texts=unitAudioTexts(activeUnit),recorded=texts.filter(recordingFor).length;
  if(recorded&&recorded===texts.length)return "Àudio del curs: tots els textos d’esta unitat tenen una gravació pròpia.";
- if(recorded)return "Àudio del curs: "+recorded+" de "+texts.length+" textos disponibles. Per a la resta, "+voiceMessage();
- return "Les gravacions pròpies d’esta unitat encara no estan disponibles. "+voiceMessage();
+ if(recorded)return "Àudio del curs: "+recorded+" de "+texts.length+" textos disponibles. La resta de gravacions està pendent de publicació."+(compatibleVoice()?" "+voiceMessage():"");
+ return "Les gravacions pròpies d’esta unitat estan pendents de publicació."+(compatibleVoice()?" "+voiceMessage():" No cal canviar la configuració del dispositiu.");
 }
-function sayButton(text,label="Escolta"){return '<button class="audio-btn" type="button" data-say="'+esc(text)+'" data-audio-label="'+esc(label)+'" aria-label="'+esc(label)+'"><span aria-hidden="true">♪</span> '+esc(label)+'</button>'}
+function sayButton(text,label="Escolta"){const pending=!recordingFor(text)&&!compatibleVoice();return '<button class="audio-btn" type="button" data-say="'+esc(text)+'" data-audio-label="'+esc(label)+'" aria-label="'+esc(pending?"Àudio pendent":label)+'" '+(pending?'disabled data-audio-pending="true"':'')+'>'+(pending?'Àudio pendent':'<span aria-hidden="true">♪</span> '+esc(label))+'</button>'}
 const synth=window.speechSynthesis;
 function availableVoices(){try{return synth?Array.from(synth.getVoices()):[]}catch{return []}}
 function compatibleVoice(voices=availableVoices()){
@@ -49,7 +49,7 @@ function audioNote(){return '<p class="audio-note muted" id="audio-note" role="s
 function resetAudioButton(b){const label=b.dataset.audioLabel||"Escolta";b.textContent="♪ "+label;b.setAttribute("aria-label",label);delete b.dataset.audioFailed}
 function updateAudioStatus(){
  const note=document.getElementById("audio-note");if(note)note.textContent=audioStatus();
- if(compatibleVoice()||unitAudioTexts(activeUnit).some(recordingFor))document.querySelectorAll("[data-audio-failed]").forEach(resetAudioButton);
+ document.querySelectorAll("[data-say]").forEach(b=>{const playable=!!recordingFor(b.dataset.say)||!!compatibleVoice();if(!playable){b.disabled=true;b.dataset.audioPending="true";b.textContent="Àudio pendent";b.setAttribute("aria-label","Àudio pendent");}else if(b.dataset.audioPending){b.disabled=false;delete b.dataset.audioPending;resetAudioButton(b);}});
 }
 function qHtml(u,q,i){const r=qr(u,i),resolved=r.result==="correct"||r.result==="revealed",field="q-"+i;let inputs=q.type==="choice"?'<div class="choices">'+q.options.map((o,j)=>'<label class="choice '+(String(r.value)===String(j)?'selected':'')+'"><input type="radio" name="'+field+'" value="'+j+'" '+(String(r.value)===String(j)?'checked':'')+' '+(resolved?'disabled':'')+'><span>'+esc(o)+'</span></label>').join("")+'</div>':'<label class="write-label" for="'+field+'">La teua resposta</label><input id="'+field+'" name="'+field+'" class="answer" type="text" autocomplete="off" spellcheck="false" lang="ca-valencia" value="'+esc(r.value)+'" '+(resolved?'disabled':'')+' placeholder="Escriu en valencià">';
 return '<form class="question" data-question="'+i+'"><fieldset><legend>'+esc(q.prompt)+'</legend>'+(q.audio?sayButton(q.audio,"Escolta la frase"):'')+(q.audio?'<details class="transcript"><summary>Mostra la transcripció (si necessites ajuda)</summary><p lang="ca-valencia">'+esc(q.audio)+'</p></details>':'')+inputs+'</fieldset><div class="q-actions">'+(resolved?'<span class="result-label">'+(r.result==="correct"?'Correcte ✓':'Solució revisada ✓')+'</span>':'<button class="btn small" type="submit">Comprova</button>'+(r.result==="wrong"?'<button class="btn outline small" type="button" data-reveal="'+i+'">Mostra una solució</button>':''))+'</div>'+(r.result?'<p tabindex="-1" id="feedback-'+i+'" role="status" class="feedback '+(resolved?'good':'retry')+'">'+(r.result==="correct"?'Molt bé! ':r.result==="revealed"?'Solució: '+esc(q.type==="choice"?q.options[q.answer]:q.answer[0])+'. ':'Torna-ho a provar. ')+esc(r.result==="wrong"?"Revisa el concepte o usa la solució quan la necessites.":q.feedback)+'</p>':'')+'</form>'}
@@ -92,9 +92,9 @@ function speak(s,b){
 function browserSpeak(s,b,prefix=""){
  const note=document.getElementById("audio-note");
  const inform=(msg)=>{if(note)note.textContent=msg;b.textContent="Torna-ho a provar";b.setAttribute("aria-label","Torna a provar l’àudio");b.dataset.audioFailed="true"};
- if(!synth||typeof window.SpeechSynthesisUtterance!=="function"){inform(voiceMessage());return}
+ if(!synth||typeof window.SpeechSynthesisUtterance!=="function"){if(!recordingFor(s))updateAudioStatus();else inform(voiceMessage());return}
  const voices=availableVoices(),v=compatibleVoice(voices);
- if(!v){inform(voiceMessage(voices));return}
+ if(!v){if(!recordingFor(s))updateAudioStatus();else inform(voiceMessage(voices));return}
  resetAudioButton(b);if(note)note.textContent=prefix+voiceMessage(voices);
  try{
   currentUtterance=null;synth.cancel();

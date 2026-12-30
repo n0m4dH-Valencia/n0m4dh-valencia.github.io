@@ -38,21 +38,18 @@ jobs:
           # The vocoder config is downloaded by the next original Dockerfile instruction.
           sed -i '/config.yaml--local-dir/d; s/huggingface-cli download/hf download/g' Dockerfile
           docker build --tag nhv-matxa-local .
-          docker run --detach --name nhv-matxa --publish 127.0.0.1:7860:7860 nhv-matxa-local
-      - name: Wait for local inference service
+      - name: Generate the review batch without the Gradio interface
         run: |
-          for i in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:7860/config >/dev/null; then exit 0; fi
-            sleep 5
-          done
-          docker logs nhv-matxa
-          exit 1
-      - name: Generate the review batch
-        run: |
-          python -m venv "$RUNNER_TEMP/nhv-venv"
-          "$RUNNER_TEMP/nhv-venv/bin/pip" install gradio_client
-          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-          "$RUNNER_TEMP/nhv-venv/bin/python" tools/generate-matxa.py --level "$LEVEL" --output "$RUNNER_TEMP/nhv-audio-review"
+          node tools/audio-catalog.mjs inventory > "$RUNNER_TEMP/nhv-inventory.json"
+          mkdir -p "$RUNNER_TEMP/nhv-audio-review"
+          chmod 0777 "$RUNNER_TEMP/nhv-audio-review"
+          docker run --rm --network none \
+            -v "$GITHUB_WORKSPACE:/nhv:ro" \
+            -v "$RUNNER_TEMP/nhv-inventory.json:/inventory.json:ro" \
+            -v "$RUNNER_TEMP/nhv-audio-review:/review" \
+            nhv-matxa-local python -u /nhv/tools/generate-matxa.py \
+              --engine /home/user/app/infer_onnx.py --inventory /inventory.json \
+              --level "$LEVEL" --output /review
       - name: Upload review clips without publishing
         uses: actions/upload-artifact@v4
         with:
@@ -60,6 +57,3 @@ jobs:
           path: ${{ runner.temp }}/nhv-audio-review/*.mp3
           if-no-files-found: error
           retention-days: 7
-      - name: Report local service logs on failure
-        if: failure()
-        run: docker logs nhv-matxa || true
