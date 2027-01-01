@@ -41,7 +41,7 @@ El lot B1 (execució 53175065999, artefacte 18416656280) conté 146 MP3 nous amb
 
 El lot B2 (execució 53178608230) conté 146 MP3 nous amb descodificació completa verificada. Els 146 textos de B2 tenen àudio; Arya ha validat el lot B2.
 
-El lot C1 (execució 53184918499) conté 145 MP3 nous amb descodificació completa verificada. Amb el fragment pilot, els 146 textos de C1 tenen àudio; la pronunciació dels 145 nous queda pendent de validació lingüística.
+El lot C1 (execució 53184918499, artefacte 18419884308) conté 145 MP3 nous amb descodificació completa verificada. Amb el fragment pilot, els 146 textos de C1 tenen àudio; la pronunciació dels 145 nous queda pendent de validació lingüística.
 
 ## Generació amb el motor exacte del pilot
 
