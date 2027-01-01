@@ -31,13 +31,15 @@ El script només contacta amb 127.0.0.1; no exposa el servei a les persones usu�
 Abans de generar el lot, cal comprovar que el motor local reproduïx la mateixa veu, accent i vocoder que el pilot. Després, es pot generar un nivell amb `--level A0`, o tot amb `--all`. No mesclar veus sense una decisió pedagògica explícita. Si es canvia de veu, cal regenerar els fitxers corresponents amb `--overwrite` i revisar-los de nou.
 
 ## Estat
-Catàleg: 791 textos únics. 66 MP3 validats i publicats, 725 pendents. Arya ha validat el lot A0 el 01/01/2027: tots els 64 textos d’A0 tenen àudio validat, i es mantenen els dos fragments pilot A2 i C1. Lot recuperat de l’artefacte nhv-gina-A0-review (execució 53137639476, artefacte 18400493216); els 62 MP3 s’han descodificat íntegrament amb FFmpeg i els identificadors coincidixen amb el catàleg.
+Catàleg: 791 textos únics. 209 MP3 publicats: 66 validats lingüísticament, 143 en revisió de pronunciació i 582 pendents de generació. Arya ha validat el lot A0 el 01/01/2027: tots els 64 textos d’A0 tenen àudio validat, i es mantenen els dos fragments pilot A2 i C1. Lot recuperat de l’artefacte nhv-gina-A0-review (execució 53137639476, artefacte 18400493216); els 62 MP3 s’han descodificat íntegrament amb FFmpeg i els identificadors coincidixen amb el catàleg.
+
+El lot A1 (execució 53170735532, artefacte 18414547979) conté 143 MP3 nous amb descodificació completa verificada en l’execució 53172009943. Amb els 3 textos compartits amb A0, els 146 textos d’A1 tenen àudio; la pronunciació dels 143 nous queda pendent de validació lingüística.
 
 ## Generació amb el motor exacte del pilot
 
 El motor de referència és la [demo oficial del projecte Aina](https://huggingface.co/spaces/projecte-aina/matxa-alvocat-tts-ca/tree/bf5a523a3934814ccdf02823e705447098ad2687), amb els models ONNX Matxa multiaccent i alVoCat, veu Gina i accent valencià. El nou generador `tools/generate-matxa.py` només es connecta a una instància **pròpia i local** de la demo, mai a la demo pública. Manté la temperatura 0,2 i l'escala 0,89; evita substituir els quatre MP3 validats. Dividix els textos de més de 500 caràcters en límits de frases o paraules, amb concatenació posterior. S'ha comprovat la conservació del text dels 791 elements i la conversió/validació amb una resposta de prova; la inferència local real depén de poder construir el motor i accedir als pesos autoritzats.
 
-El workflow `Generate NHV audio for review` executa directament la funció original d’inferència dins d’un contenidor aïllat de xarxa, sense arrancar la interfície Gradio incompatible amb la versió actual. Genera un únic nivell (A0 inicialment). No publica els fitxers ni necessita permisos d'escriptura. Els MP3 es guarden com a artefactes per a revisió; si alguna descàrrega dels pesos demana autorització, cal obtindre-la del proveïdor. No introduïu tokens en el repositori.
+El workflow `Generate NHV audio for review` executa directament la funció original d’inferència dins d’un contenidor aïllat de xarxa, sense arrancar la interfície Gradio incompatible amb la versió actual. Genera un únic nivell seleccionat amb execució manual (workflow_dispatch). No publica els fitxers ni necessita permisos d'escriptura. Els MP3 es guarden com a artefactes per a revisió; si alguna descàrrega dels pesos demana autorització, cal obtindre-la del proveïdor. No introduïu tokens en el repositori.
 
 En una instal·lació pròpia de la demo, amb Python 3.10+, Node, FFmpeg i `gradio_client`:
 ```sh
