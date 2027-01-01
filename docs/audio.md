@@ -31,7 +31,7 @@ El script només contacta amb 127.0.0.1; no exposa el servei a les persones usu�
 Abans de generar el lot, cal comprovar que el motor local reproduïx la mateixa veu, accent i vocoder que el pilot. Després, es pot generar un nivell amb `--level A0`, o tot amb `--all`. No mesclar veus sense una decisió pedagògica explícita. Si es canvia de veu, cal regenerar els fitxers corresponents amb `--overwrite` i revisar-los de nou.
 
 ## Estat
-Catàleg: 791 textos únics. 4 MP3 del pilot validats, 62 nous MP3 d’A0 publicats provisionalment per a validació lingüística i 725 pendents. A0 té els 64 textos disponibles; també es mantenen els dos fragments pilot A2 i C1. Lot recuperat de l’artefacte nhv-gina-A0-review (execució 53137639476, artefacte 18400493216); els 62 MP3 s’han descodificat íntegrament amb FFmpeg i els identificadors coincidixen amb el catàleg.
+Catàleg: 791 textos únics. 66 MP3 validats i publicats, 725 pendents. Arya ha validat el lot A0 el 01/01/2027: tots els 64 textos d’A0 tenen àudio validat, i es mantenen els dos fragments pilot A2 i C1. Lot recuperat de l’artefacte nhv-gina-A0-review (execució 53137639476, artefacte 18400493216); els 62 MP3 s’han descodificat íntegrament amb FFmpeg i els identificadors coincidixen amb el catàleg.
 
 ## Generació amb el motor exacte del pilot
 
