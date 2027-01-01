@@ -50,6 +50,20 @@ jobs:
             nhv-matxa-local python -u /nhv/tools/generate-matxa.py \
               --engine /home/user/app/infer_onnx.py --inventory /inventory.json \
               --level "$LEVEL" --output /review
+      - name: Verify the runner can read every review clip
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          files = sorted((Path(os.environ["RUNNER_TEMP"]) / "nhv-audio-review").glob("*.mp3"))
+          if not files:
+              raise SystemExit("No review clips were produced")
+          for file in files:
+              with file.open("rb") as stream:
+                  if not stream.read(1):
+                      raise SystemExit(f"Empty MP3: {file.name}")
+          print(f"{len(files)} review clips readable by the host runner")
+          PY
       - name: Upload review clips without publishing
         uses: actions/upload-artifact@v4
         with:

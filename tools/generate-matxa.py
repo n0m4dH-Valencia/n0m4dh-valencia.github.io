@@ -116,6 +116,8 @@ def main():
                 temp_path = Path(staging.name)
                 with mp3.open('rb') as src:
                     shutil.copyfileobj(src, staging)
+            # NamedTemporaryFile starts at 0600; review MP3s must be readable by the host runner.
+            temp_path.chmod(0o644)
             temp_path.replace(destination)
         generated += 1
         print(f'{args.level}: {generated} new clips · {entry["id"]}', flush=True)
