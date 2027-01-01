@@ -7,9 +7,9 @@ Eliminar la dependència de la síntesi de veu del dispositiu de l'alumnat. Els 
 1. Extreure el catàleg: `node tools/audio-catalog.mjs inventory`.
 2. Validar una veu valenciana amb el pilot: `node tools/audio-catalog.mjs pilot`.
 3. Generar els fitxers corresponents a les frases originals, identificats per SHA-256 del text. El pilot inclou les dues frases inicials A0, un fragment A2 i un fragment C1.
-4. Revisar pronunciació valenciana, omissions, velocitat i intel·ligibilitat amb una persona competent. No publicar fitxers només perquè hagen superat una comprovació tècnica. Les pràctiques llargues, les xifres, els símbols i els diàlegs requerixen una revisió específica.
+4. Revisar pronunciació valenciana, omissions, velocitat i intel·ligibilitat amb una persona competent. No donar per validats lingüísticament els fitxers que només hagen superat una comprovació tècnica. Amb autorització, es poden publicar provisionalment per a escoltar-los en les unitats, indicant que la pronunciació està en revisió. Les pràctiques llargues, les xifres, els símbols i els diàlegs requerixen una revisió específica.
 5. Generar l'índex amb `node tools/audio-catalog.mjs manifest` (requereix ffprobe). Inclou només fitxers MP3 vàlids presents a `assets/audio/`.
-6. Publicar els fitxers, l'índex i la informació de procedència. El navegador reproduïx primer l'MP3 si està disponible; altrament prova únicament una veu compatible del dispositiu.
+6. Publicar els fitxers, l'índex i la informació de procedència. El navegador reproduïx exclusivament els MP3 del curs. Si no n'hi ha, mostra «Àudio pendent»; no usa les veus del dispositiu.
 
 ## Model i veu seleccionada
 - [Matxa-TTS multiaccent (projecte Aina/BSC)](https://huggingface.co/projecte-aina/matxa-tts-cat-multiaccent).
@@ -31,7 +31,7 @@ El script només contacta amb 127.0.0.1; no exposa el servei a les persones usu�
 Abans de generar el lot, cal comprovar que el motor local reproduïx la mateixa veu, accent i vocoder que el pilot. Després, es pot generar un nivell amb `--level A0`, o tot amb `--all`. No mesclar veus sense una decisió pedagògica explícita. Si es canvia de veu, cal regenerar els fitxers corresponents amb `--overwrite` i revisar-los de nou.
 
 ## Estat
-Catàleg: 791 textos únics. 4 MP3 del pilot validats i publicats, 787 pendents de generació i revisió. Les quatre mostres es reproduïxen sense veu del sistema operatiu; la resta conserva la funcionalitat de veu compatible del navegador.
+Catàleg: 791 textos únics. 4 MP3 del pilot validats, 62 nous MP3 d’A0 publicats provisionalment per a validació lingüística i 725 pendents. A0 té els 64 textos disponibles; també es mantenen els dos fragments pilot A2 i C1. Lot recuperat de l’artefacte nhv-gina-A0-review (execució 53137639476, artefacte 18400493216); els 62 MP3 s’han descodificat íntegrament amb FFmpeg i els identificadors coincidixen amb el catàleg.
 
 ## Generació amb el motor exacte del pilot
 
@@ -44,4 +44,4 @@ En una instal·lació pròpia de la demo, amb Python 3.10+, Node, FFmpeg i `grad
 python tools/generate-matxa.py --level A0 --limit 3
 ```
 
-La carpeta de revisió és separada de `assets/audio/`. Després de la revisió lingüística, instal·leu només els MP3 aprovats en el directori públic i regenereu el manifest. La web no depén del contenidor.
+La carpeta de revisió és separada de `assets/audio/`. Per a la revisió provisional autoritzada, copieu els MP3 al directori públic i anoteu els seus identificadors en `docs/audio-review-pending.json`; regenereu el manifest. Després de la validació lingüística, retireu d’esta llista els identificadors aprovats i regenereu el manifest. Per a corregir una frase, genereu-la manualment en la demo oficial Matxa amb Gina, accent valencià, temperatura 0,2 i escala 0,89; convertiu-la a MP3, manteniu el mateix identificador del text i reviseu-la de nou. En canviar un MP3, actualitzeu la versió de publicació per a evitar memòria cau. La web no depén del contenidor.

@@ -25,32 +25,18 @@ function recordingFor(text){
  return typeof file==="string"&&/^assets\/audio\/[a-f0-9]{24}\.mp3$/.test(file)?file:null;
 }
 function unitAudioTexts(u){return u?[...u.examples.map(e=>e.va),u.practice.model,...u.questions.filter(q=>q.audio).map(q=>q.audio)]:[]}
+const pendingReview=new Set(window.NHV_AUDIO?.reviewPending||[]);
 function audioStatus(){
  const texts=unitAudioTexts(activeUnit),recorded=texts.filter(recordingFor).length;
- if(recorded&&recorded===texts.length)return "Àudio del curs: tots els textos d’esta unitat tenen una gravació pròpia.";
- if(recorded)return "Àudio del curs: "+recorded+" de "+texts.length+" textos disponibles. La resta de gravacions està pendent de publicació."+(compatibleVoice()?" "+voiceMessage():"");
- return "Les gravacions pròpies d’esta unitat estan pendents de publicació."+(compatibleVoice()?" "+voiceMessage():" No cal canviar la configuració del dispositiu.");
+ const review=texts.some(t=>pendingReview.has(recordingFor(t)));
+ const suffix=review?" Pronunciació en revisió.":"";
+ if(recorded&&recorded===texts.length)return "Àudio del curs: tots els textos d’esta unitat tenen una gravació pròpia."+suffix;
+ if(recorded)return "Àudio del curs: "+recorded+" de "+texts.length+" textos disponibles. La resta de gravacions està pendent de publicació."+suffix;
+ return "Les gravacions pròpies d’esta unitat estan pendents de publicació. No cal instal·lar cap veu al dispositiu.";
 }
-function sayButton(text,label="Escolta"){const pending=!recordingFor(text)&&!compatibleVoice();return '<button class="audio-btn" type="button" data-say="'+esc(text)+'" data-audio-label="'+esc(label)+'" aria-label="'+esc(pending?"Àudio pendent":label)+'" '+(pending?'disabled data-audio-pending="true"':'')+'>'+(pending?'Àudio pendent':'<span aria-hidden="true">♪</span> '+esc(label))+'</button>'}
-const synth=window.speechSynthesis;
-function availableVoices(){try{return synth?Array.from(synth.getVoices()):[]}catch{return []}}
-function compatibleVoice(voices=availableVoices()){
- const ca=voices.filter(v=>/^ca(?:[-_]|$)/i.test(v.lang||"")||/^val(?:[-_]|$)/i.test(v.lang||""));
- return ca.find(v=>/valenc/i.test((v.lang||"")+" "+(v.name||"")))||ca[0]||null;
-}
-function voiceMessage(voices=availableVoices()){
- if(!synth||typeof window.SpeechSynthesisUtterance!=="function")return "Este navegador no oferix síntesi de veu. Prova un altre navegador.";
- const v=compatibleVoice(voices);
- if(v)return "Veu disponible: "+v.name+" ("+v.lang+"). La pronunciació depén de la variant de la veu.";
- if(!voices.length)return "Encara no s’han carregat les veus del navegador. Si el problema persistix, activa una veu en valencià o català al dispositiu i torna-ho a provar.";
- return "No hi ha cap veu en valencià o català disponible en este navegador. Instal·la o activa una veu compatible al dispositiu i torna a obrir el navegador. També pots provar un altre navegador.";
-}
+function sayButton(text,label="Escolta"){const pending=!recordingFor(text);return '<button class="audio-btn" type="button" data-say="'+esc(text)+'" data-audio-label="'+esc(label)+'" aria-label="'+esc(pending?"Àudio pendent":label)+'" '+(pending?'disabled data-audio-pending="true"':'')+'>'+(pending?'Àudio pendent':'<span aria-hidden="true">♪</span> '+esc(label))+'</button>'}
 function audioNote(){return '<p class="audio-note muted" id="audio-note" role="status">'+esc(audioStatus())+'</p>'}
 function resetAudioButton(b){const label=b.dataset.audioLabel||"Escolta";b.textContent="♪ "+label;b.setAttribute("aria-label",label);delete b.dataset.audioFailed}
-function updateAudioStatus(){
- const note=document.getElementById("audio-note");if(note)note.textContent=audioStatus();
- document.querySelectorAll("[data-say]").forEach(b=>{const playable=!!recordingFor(b.dataset.say)||!!compatibleVoice();if(!playable){b.disabled=true;b.dataset.audioPending="true";b.textContent="Àudio pendent";b.setAttribute("aria-label","Àudio pendent");}else if(b.dataset.audioPending){b.disabled=false;delete b.dataset.audioPending;resetAudioButton(b);}});
-}
 function qHtml(u,q,i){const r=qr(u,i),resolved=r.result==="correct"||r.result==="revealed",field="q-"+i;let inputs=q.type==="choice"?'<div class="choices">'+q.options.map((o,j)=>'<label class="choice '+(String(r.value)===String(j)?'selected':'')+'"><input type="radio" name="'+field+'" value="'+j+'" '+(String(r.value)===String(j)?'checked':'')+' '+(resolved?'disabled':'')+'><span>'+esc(o)+'</span></label>').join("")+'</div>':'<label class="write-label" for="'+field+'">La teua resposta</label><input id="'+field+'" name="'+field+'" class="answer" type="text" autocomplete="off" spellcheck="false" lang="ca-valencia" value="'+esc(r.value)+'" '+(resolved?'disabled':'')+' placeholder="Escriu en valencià">';
 return '<form class="question" data-question="'+i+'"><fieldset><legend>'+esc(q.prompt)+'</legend>'+(q.audio?sayButton(q.audio,"Escolta la frase"):'')+(q.audio?'<details class="transcript"><summary>Mostra la transcripció (si necessites ajuda)</summary><p lang="ca-valencia">'+esc(q.audio)+'</p></details>':'')+inputs+'</fieldset><div class="q-actions">'+(resolved?'<span class="result-label">'+(r.result==="correct"?'Correcte ✓':'Solució revisada ✓')+'</span>':'<button class="btn small" type="submit">Comprova</button>'+(r.result==="wrong"?'<button class="btn outline small" type="button" data-reveal="'+i+'">Mostra una solució</button>':''))+'</div>'+(r.result?'<p tabindex="-1" id="feedback-'+i+'" role="status" class="feedback '+(resolved?'good':'retry')+'">'+(r.result==="correct"?'Molt bé! ':r.result==="revealed"?'Solució: '+esc(q.type==="choice"?q.options[q.answer]:q.answer[0])+'. ':'Torna-ho a provar. ')+esc(r.result==="wrong"?"Revisa el concepte o usa la solució quan la necessites.":q.feedback)+'</p>':'')+'</form>'}
 function unitPage(u){const m=moduleBy(u.id.split(".").slice(0,2).join(".")),l=levelByModule(m),i=m.units.indexOf(u),completed=done.has(u.id),s=record(u),can=u.questions.every((q,j)=>["correct","revealed"].includes(qr(u,j).result))&&!!s.self,next=units[units.indexOf(u)+1],opts=["De manera autònoma","Amb ajuda","Necessite practicar"];
@@ -63,15 +49,14 @@ function norm(s){return String(s??"").normalize("NFC").toLocaleLowerCase("ca").r
 function refresh(focus){const pos=window.scrollY;render(false);window.scrollTo(0,pos);if(focus)document.getElementById(focus)?.focus({preventScroll:true})}
 main.addEventListener("input",e=>{if(!activeUnit)return;const form=e.target.closest("[data-question]");if(form&&e.target.matches("input")){const r=qr(activeUnit,Number(form.dataset.question));r.value=e.target.value;if(r.result==="wrong")r.result="";save()}if(e.target.id==="self"){record(activeUnit).self=e.target.value;save();const b=document.getElementById("complete");if(b){const can=activeUnit.questions.every((q,i)=>["correct","revealed"].includes(qr(activeUnit,i).result))&&!!e.target.value;b.disabled=!can;document.getElementById("completion-help").textContent=can?"Ja pots donar-la per completada.":"Comprova els exercicis i fes l’autoavaluació."}}});
 main.addEventListener("submit",e=>{const f=e.target.closest("[data-question]");if(!f||!activeUnit)return;e.preventDefault();const i=Number(f.dataset.question),q=activeUnit.questions[i],r=qr(activeUnit,i);if(String(r.value).trim()===""){f.querySelector("input")?.focus();return}const ok=q.type==="choice"?String(q.answer)===String(r.value):q.answer.some(a=>norm(a)===norm(r.value));if(r.first===null)r.first=ok;r.result=ok?"correct":"wrong";save();refresh("feedback-"+i)});
-let currentUtterance=null,currentMedia=null;
+let currentMedia=null;
 function stopAudio(){
  if(currentMedia){const old=currentMedia;currentMedia=null;old.pause()}
- currentUtterance=null;if(synth)synth.cancel();
 }
 function speak(s,b){
  stopAudio();
  const path=recordingFor(s);
- if(!path||typeof window.Audio!=="function"){browserSpeak(s,b);return}
+ if(!path)return;
  const note=document.getElementById("audio-note");
  const inform=msg=>{if(note)note.textContent=msg;b.textContent="Torna-ho a provar";b.setAttribute("aria-label","Torna a provar l’àudio");b.dataset.audioFailed="true"};
  let media;
@@ -81,31 +66,13 @@ function speak(s,b){
   const fail=()=>{
    if(currentMedia!==media)return;
    currentMedia=null;media.pause();
-   if(compatibleVoice())browserSpeak(s,b,"No s’ha pogut reproduir la gravació; s’utilitza la veu del navegador. ");
-   else inform("No s’ha pogut carregar la gravació. Torna-ho a provar.");
+   inform("No s’ha pogut carregar la gravació. Torna-ho a provar.");
   };
   media.onerror=fail;
   media.onended=()=>{if(currentMedia===media){currentMedia=null;if(note)note.textContent=audioStatus()}};
   const playback=media.play();if(playback&&typeof playback.catch==="function")playback.catch(fail);
  }catch{currentMedia=null;inform("No s’ha pogut iniciar la gravació. Torna-ho a provar.")}
 }
-function browserSpeak(s,b,prefix=""){
- const note=document.getElementById("audio-note");
- const inform=(msg)=>{if(note)note.textContent=msg;b.textContent="Torna-ho a provar";b.setAttribute("aria-label","Torna a provar l’àudio");b.dataset.audioFailed="true"};
- if(!synth||typeof window.SpeechSynthesisUtterance!=="function"){if(!recordingFor(s))updateAudioStatus();else inform(voiceMessage());return}
- const voices=availableVoices(),v=compatibleVoice(voices);
- if(!v){if(!recordingFor(s))updateAudioStatus();else inform(voiceMessage(voices));return}
- resetAudioButton(b);if(note)note.textContent=prefix+voiceMessage(voices);
- try{
-  currentUtterance=null;synth.cancel();
-  const utt=new window.SpeechSynthesisUtterance(s);currentUtterance=utt;
-  utt.voice=v;utt.lang=v.lang;utt.rate=.85;
-  utt.onerror=e=>{if(currentUtterance===utt&&!["canceled","interrupted"].includes(e.error))inform("No s’ha pogut reproduir l’àudio amb "+v.name+". Torna-ho a provar o prova una altra veu o navegador.");if(currentUtterance===utt)currentUtterance=null};
-  utt.onend=()=>{if(currentUtterance===utt)currentUtterance=null};
-  synth.speak(utt);
- }catch{currentUtterance=null;inform("No s’ha pogut iniciar l’àudio. Torna-ho a provar o prova un altre navegador.")}
-}
 main.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.say){speak(b.dataset.say,b);return}if(!activeUnit)return;if(b.dataset.reveal!==undefined){const i=Number(b.dataset.reveal),r=qr(activeUnit,i);if(r.first===null)r.first=false;r.result="revealed";save();refresh("feedback-"+i)}if(b.id==="complete"&&!b.disabled){const u=activeUnit;if(u.questions.every((q,i)=>["correct","revealed"].includes(qr(u,i).result))&&record(u).self){done.add(u.id);save();refresh();document.querySelector(".finish")?.scrollIntoView({block:"start"})}}});
-if(synth){availableVoices();if(typeof synth.addEventListener==="function")synth.addEventListener("voiceschanged",updateAudioStatus);else synth.onvoiceschanged=updateAudioStatus;}
 window.addEventListener("hashchange",()=>{stopAudio();render();main.focus({preventScroll:true})});render();
 })();

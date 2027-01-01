@@ -11,7 +11,7 @@ E("La botiga obri a les nou i tanca a les dos.","La tienda abre a las nueve y ci
 E("Hui fa fred, però demà farà sol.","Hoy hace frío, pero mañana hará sol.")],[
 C("La biblioteca està tancada els diumenges. ¿Cuándo no puedes entrar?",["Los lunes","Los domingos","Los sábados"],1,"Els diumenges = los domingos; tancada = cerrada."),
 C("Porte un paraigua perquè plou. ¿Por qué lleva un paraguas?",["Porque hace sol","Porque va de viaje","Porque llueve"],2,"Perquè plou = porque llueve.")],{prompt:"Lee: «La reunió serà demà a les deu.» Explica en castellano qué has entendido sin mirar ninguna fuente.",model:"La reunión será mañana a las diez."}),
-U("00.01.02","Què entens quan escoltes?","Comprobar tu comprensión auditiva de frases cotidianas.","Escucha las frases si tu navegador dispone de una voz en valenciano o catalán. Intenta escuchar antes de leer. Si no tienes una voz compatible, pide a alguien que las lea; hacerlas solo como lectura no evalúa comprensión auditiva.",[
+U("00.01.02","Què entens quan escoltes?","Comprobar tu comprensión auditiva de frases cotidianas.","Escucha las grabaciones en valenciano del curso. Intenta escuchar antes de leer. Si alguna grabación está pendiente, puedes pedir a alguien que hable valenciano que la lea; hacerla solo como lectura no evalúa comprensión auditiva.",[
 E("Bon dia! Vols un café?","¡Buenos días! ¿Quieres un café?"),
 E("El tren eixirà a les huit.","El tren saldrá a las ocho.")],[
 C("Escucha: «La consulta és el dimarts de matí.» ¿Cuándo es la consulta?",["El martes por la mañana","El jueves por la tarde","Hoy por la noche"],0,"Dimarts = martes; de matí = por la mañana."),

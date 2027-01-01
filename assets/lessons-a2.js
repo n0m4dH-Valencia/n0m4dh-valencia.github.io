@@ -253,7 +253,7 @@ E("Un quart abans","Un cuarto de hora antes"),
 E("Però · per això","Pero · por eso","contrast i conseqüència")],[
 C("A quina hora quedaran a l’estació?",["A les nou i quart","A les huit i quaranta-cinc","A les onze"],1,"Un quart abans de les nou són les huit i quaranta-cinc."),
 C("Per què Anna no podrà vindre?",["Perquè té una cita","Perquè no hi ha bitllets","Perquè viatja diumenge"],0,"El text diu que té una cita.")],{prompt:"Resumeix el missatge amb tres frases: pla, canvi i hora de trobada.",model:"Laia va comprar els bitllets per a dissabte. Anna no podrà vindre. Laia i Pau quedaran a l’estació a les huit i quaranta-cinc."}),
-U("02.12.02","Repàs: comprensió oral","Comprendre horaris, plans i causes en missatges escoltats.","Escolta abans de mostrar la transcripció. Si no hi ha una veu compatible, pots demanar a una persona que llija el missatge; la transcripció servix com a suport lector, no com a prova d’audició. Busca el sentit global i les dades clau.",[
+U("02.12.02","Repàs: comprensió oral","Comprendre horaris, plans i causes en missatges escoltats.","Escolta abans de mostrar la transcripció. Si la gravació està pendent, pots demanar a una persona que parle valencià que llija el missatge; la transcripció servix com a suport lector, no com a prova d’audició. Busca el sentit global i les dades clau.",[
 E("Canvi de cita","Cambio de cita"),
 E("D’ací a una hora","Dentro de una hora")],[
 C("Escolta. Quan serà la nova cita?",["Dimecres a les deu","Dijous a les onze","Divendres a les nou"],1,"El missatge diu dijous a les onze."),

@@ -25,10 +25,8 @@ Microunitats de 5–10 minuts, un concepte per unitat, pràctica i feedback imme
 Desplegament: GitHub Pages des de `main`, arrel del repositori.
 
 
-La síntesi de veu és opcional: necessita una veu compatible en valencià o català al navegador. No es grava la veu de l’alumnat.
+## Àudio propi
 
-Si el navegador encara no ha carregat les veus, l’aplicació actualitza la disponibilitat automàticament quan rep l’esdeveniment de canvi de veus. Si no hi ha una veu compatible, cal instal·lar o activar una veu en valencià o català al sistema i tornar a obrir el navegador. No s’utilitza una veu en castellà com a substitució.
+El reproductor usa exclusivament els MP3 estàtics indicats en `assets/audio-manifest.js`, amb Gina (Matxa + alVoCat, accent valencià). Si falta una gravació, mostra «Àudio pendent». No necessita veus instal·lades al dispositiu i no grava la veu de l’alumnat.
 
-## Àudio propi (en preparació)
-
-El reproductor preferix els MP3 estàtics indicats en `assets/audio-manifest.js`. El catàleg i els scripts de generació estan en `tools/`. Consulta [el flux d’àudio](docs/audio.md): Gina està validada i quatre mostres estan publicades. La resta del catàleg està pendent de generació i revisió.
+A0: 64 de 64 textos amb àudio, dels quals 62 estan en revisió de pronunciació. Es mantenen també dos fragments pilot d’A2 i C1. Consulta [el flux d’àudio](docs/audio.md) per a la generació i la validació.
