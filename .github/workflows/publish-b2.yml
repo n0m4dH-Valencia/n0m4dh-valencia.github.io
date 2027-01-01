@@ -1,0 +1,151 @@
+name: Generate and integrate B2 audio for review
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-b2.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LEVEL: B2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch official Matxa demo source
+        run: |
+          git init "$RUNNER_TEMP/matxa"
+          git -C "$RUNNER_TEMP/matxa" remote add origin https://huggingface.co/spaces/projecte-aina/matxa-alvocat-tts-ca
+          git -C "$RUNNER_TEMP/matxa" fetch --depth=1 origin bf5a523a3934814ccdf02823e705447098ad2687
+          git -C "$RUNNER_TEMP/matxa" checkout --detach FETCH_HEAD
+      - name: Build local demo
+        run: |
+          cd "$RUNNER_TEMP/matxa"
+          # Update the HF CLI spelling and remove an unused malformed config download.
+          # The vocoder config is downloaded by the next original Dockerfile instruction.
+          sed -i '/config.yaml--local-dir/d; s/huggingface-cli download/hf download/g' Dockerfile
+          docker build --tag nhv-matxa-local .
+      - name: Generate the review batch without the Gradio interface
+        run: |
+          node tools/audio-catalog.mjs inventory > "$RUNNER_TEMP/nhv-inventory.json"
+          mkdir -p "$RUNNER_TEMP/nhv-audio-review"
+          chmod 0777 "$RUNNER_TEMP/nhv-audio-review"
+          docker run --rm --network none \
+            -v "$GITHUB_WORKSPACE:/nhv:ro" \
+            -v "$RUNNER_TEMP/nhv-inventory.json:/inventory.json:ro" \
+            -v "$RUNNER_TEMP/nhv-audio-review:/review" \
+            nhv-matxa-local python -u /nhv/tools/generate-matxa.py \
+              --engine /home/user/app/infer_onnx.py --inventory /inventory.json \
+              --level "$LEVEL" --output /review
+      - name: Verify the runner can read every review clip
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          files = sorted((Path(os.environ["RUNNER_TEMP"]) / "nhv-audio-review").glob("*.mp3"))
+          if not files:
+              raise SystemExit("No review clips were produced")
+          for file in files:
+              with file.open("rb") as stream:
+                  if not stream.read(1):
+                      raise SystemExit(f"Empty MP3: {file.name}")
+          print(f"{len(files)} review clips readable by the host runner")
+          PY
+      - name: Upload review clips without publishing
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhv-gina-${{ env.LEVEL }}-review
+          path: ${{ runner.temp }}/nhv-audio-review/*.mp3
+          if-no-files-found: error
+          retention-days: 7
+
+  publish_b2:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Approve B1 and generate B2 audio for review'
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: nhv-gina-B2-review
+          path: ${{ runner.temp }}/b2-review
+      - name: Install audio validation tools
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Verify B2 clips and update review manifest
+        run: |
+          node tools/audio-catalog.mjs inventory > "$RUNNER_TEMP/b2-inventory.json"
+          python - <<'PY'
+          import json, os, shutil, subprocess
+          from pathlib import Path
+          root = Path.cwd()
+          temp = Path(os.environ["RUNNER_TEMP"])
+          inventory = json.loads((temp / "b2-inventory.json").read_text())
+          entries = [e for e in inventory if any(u["level"] == "B2" for u in e["uses"])]
+          expected = {e["id"] + ".mp3": e for e in entries if not (root / e["file"]).exists()}
+          incoming = temp / "b2-review"
+          files = {f.name: f for f in incoming.iterdir()}
+          if len(entries) != 146 or len(expected) != 146 or set(files) != set(expected):
+              raise SystemExit("B2 inventory mismatch; nothing published")
+          for name, file in files.items():
+              if not file.is_file() or file.is_symlink() or file.stat().st_size == 0:
+                  raise SystemExit("Invalid clip: " + name)
+              subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(file),"-f","null","-"], check=True)
+          pending_path = root / "docs/audio-review-pending.json"
+          pending = json.loads(pending_path.read_text())
+          if pending:
+              raise SystemExit("Unexpected pending review files")
+          for name, entry in expected.items():
+              shutil.copyfile(files[name], root / entry["file"])
+              pending.append(entry["id"])
+          pending_path.write_text(json.dumps(sorted(set(pending)), indent=2) + "\n")
+          PY
+          node tools/audio-catalog.mjs manifest
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest = Path("assets/audio-manifest.js").read_text()
+          m = json.loads(manifest[manifest.index("{"):manifest.rindex("}")+1])
+          if len(m["files"]) != 646 or len(m["reviewPending"]) != 146:
+              raise SystemExit("Unexpected manifest counts")
+          print("646 published MP3s; all 146 B2 texts available; 146 pending linguistic review")
+          page = Path("index.html")
+          s = page.read_text()
+          if "audio-manifest.js?v=0.9.11" not in s:
+              raise SystemExit("Unexpected cache version")
+          page.write_text(s.replace("audio-manifest.js?v=0.9.11", "audio-manifest.js?v=0.9.12"))
+          docs = Path("docs/audio.md")
+          doc = docs.read_text()
+          before = "500 MP3 publicats i validats lingüísticament; 291 pendents de generació."
+          if before not in doc:
+              raise SystemExit("Unexpected review status")
+          doc = doc.replace(before,"646 MP3 publicats: 500 validats lingüísticament, 146 en revisió de pronunciació i 145 pendents de generació.")
+          doc = doc.replace("## Generació amb el motor exacte del pilot",f"El lot B2 (execució {os.environ['GITHUB_RUN_ID']}) conté 146 MP3 nous amb descodificació completa verificada. Els 146 textos de B2 tenen àudio; la pronunciació queda pendent de validació lingüística.\n\n## Generació amb el motor exacte del pilot")
+          docs.write_text(doc)
+          readme = Path("README.md")
+          readme.write_text(readme.read_text().replace("Es manté també un fragment pilot de C1.","B2: 146 de 146 textos amb àudio en revisió de pronunciació. Es manté també un fragment pilot de C1."))
+          PY
+          git add assets/audio/ assets/audio-manifest.js docs/audio-review-pending.json index.html docs/audio.md README.md
+          git diff --cached --stat
+      - name: Commit only B2 audio and review manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish B2 Gina audio for pronunciation review"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push origin HEAD:main

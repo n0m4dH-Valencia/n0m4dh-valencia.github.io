@@ -29,4 +29,4 @@ Desplegament: GitHub Pages des de `main`, arrel del repositori.
 
 El reproductor usa exclusivament els MP3 estàtics indicats en `assets/audio-manifest.js`, amb Gina (Matxa + alVoCat, accent valencià). Si falta una gravació, mostra «Àudio pendent». No necessita veus instal·lades al dispositiu i no grava la veu de l’alumnat.
 
-A0: 64 de 64 textos amb àudio validat. A1: 146 de 146 textos amb àudio validat. A2: 146 de 146 textos amb àudio validat. B1: 146 de 146 textos amb àudio en revisió de pronunciació. Es manté també un fragment pilot de C1. Consulta [el flux d’àudio](docs/audio.md) per a la generació i la validació.
+A0: 64 de 64 textos amb àudio validat. A1: 146 de 146 textos amb àudio validat. A2: 146 de 146 textos amb àudio validat. B1: 146 de 146 textos amb àudio validat. Es manté també un fragment pilot de C1. Consulta [el flux d’àudio](docs/audio.md) per a la generació i la validació.
