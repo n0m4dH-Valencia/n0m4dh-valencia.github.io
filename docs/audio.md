@@ -31,7 +31,7 @@ El script només contacta amb 127.0.0.1; no exposa el servei a les persones usu�
 Abans de generar el lot, cal comprovar que el motor local reproduïx la mateixa veu, accent i vocoder que el pilot. Després, es pot generar un nivell amb `--level A0`, o tot amb `--all`. No mesclar veus sense una decisió pedagògica explícita. Si es canvia de veu, cal regenerar els fitxers corresponents amb `--overwrite` i revisar-los de nou.
 
 ## Estat
-Catàleg: 791 textos únics. 646 MP3 publicats: 500 validats lingüísticament, 146 en revisió de pronunciació i 145 pendents de generació. Arya ha validat el lot A0 el 01/01/2027: tots els 64 textos d’A0 tenen àudio validat, i es mantenen els dos fragments pilot A2 i C1. Lot recuperat de l’artefacte nhv-gina-A0-review (execució 53137639476, artefacte 18400493216); els 62 MP3 s’han descodificat íntegrament amb FFmpeg i els identificadors coincidixen amb el catàleg.
+Catàleg: 791 textos únics. 646 MP3 publicats i validats lingüísticament; 145 pendents de generació. Arya ha validat el lot A0 el 01/01/2027: tots els 64 textos d’A0 tenen àudio validat, i es mantenen els dos fragments pilot A2 i C1. Lot recuperat de l’artefacte nhv-gina-A0-review (execució 53137639476, artefacte 18400493216); els 62 MP3 s’han descodificat íntegrament amb FFmpeg i els identificadors coincidixen amb el catàleg.
 
 El lot A1 (execució 53170735532, artefacte 18414547979) conté 143 MP3 nous amb descodificació completa verificada en l’execució 53172009943. Amb els 3 textos compartits amb A0, els 146 textos d’A1 tenen àudio; Arya ha validat el lot A1 el 01/01/2027.
 
@@ -39,7 +39,7 @@ El lot A2 (execució 53173145842, artefacte 18415727603) conté 145 MP3 nous amb
 
 El lot B1 (execució 53175065999, artefacte 18416656280) conté 146 MP3 nous amb descodificació completa verificada. Els 146 textos de B1 tenen àudio; Arya ha validat el lot B1.
 
-El lot B2 (execució 53178608230) conté 146 MP3 nous amb descodificació completa verificada. Els 146 textos de B2 tenen àudio; la pronunciació queda pendent de validació lingüística.
+El lot B2 (execució 53178608230) conté 146 MP3 nous amb descodificació completa verificada. Els 146 textos de B2 tenen àudio; Arya ha validat el lot B2.
 
 ## Generació amb el motor exacte del pilot
 
